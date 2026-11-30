@@ -81,6 +81,88 @@ theorem schoenfeld_strict_bound_iff_riemannHypothesis :
 
 `ψ` is the Chebyshev function, the sum of `log p` over prime powers `p^k ≤ x`. Separately, the
 repository `github.com/AndrewVSutherland/schoenfeld-rh-lean` proves that equivalence in Lean, and
+title: "The shorter Lean proof and the bound it yields"
+permalink: /
+description: "What the second Lean formalization of the Riemann Hypothesis checks, and the explicit bound on the Chebyshev function that comes out of it."
+---
+
+# The shorter Lean proof of the Riemann Hypothesis, and the bound that falls out of it
+
+On 25 November 2026 a second Lean 4 formalization of the Riemann Hypothesis was published, at
+`github.com/lsernau/grh-lean` commit `72fead10`. It proves the same five theorems as the
+20 November proof, in a two-hundredth of the files.
+
+Five days later the same audit that checked the first proof finished checking this one. Both
+passed. That is the unglamorous part and it matters: a formalization that nobody re-checks is a
+claim, and two that pass independent kernel replays are two claims that survived the same test.
+
+Then the interesting part. An equivalence Schoenfeld proved in 1976 was also formalized, and
+combined with this proof it yields an explicit numerical bound as a Lean theorem. That is not a
+statement about proof terms any more. It is a statement about primes you can test yourself.
+
+## The short version
+
+Three things happened, in order:
+
+1. A second proof appeared, much smaller than the first.
+2. It passed the same checkers, on the same day the audit closed.
+3. Schoenfeld's explicit bound on the Chebyshev function came out of it as a formal theorem.
+
+Point 3 is the one worth reading the rest for.
+
+## What "shorter" means, exactly
+
+The comparison is against the 20 November proof, and it is not a small difference.
+
+| | original | readable edition | compact edition |
+|---|---|---|---|
+| files | 175,187 | 803 | 794 |
+| lines | 17,374,215 | 477,124 | 112,827 |
+| code lines | 15,531,759 | 299,902 | 76,149 |
+
+Code here means lines that are neither blank nor comment. The original contains no comments at
+all, so its line and code counts differ only by blank lines.
+
+By file count the reduction is about 218× for the readable edition and 221× for the compact one,
+and by code about 52× and 204×. Both editions use Lean v4.35.0 and Mathlib at commit `56a00585`,
+and both prove the same five theorems: Mathlib's `RiemannHypothesis` plus four statements about
+zeros of the zeta function and of Dirichlet L-functions.
+
+`src/Statements.lean` is byte-for-byte the same file in both editions. Whatever else differs
+between them, the statements being proved do not.
+
+## What the checkers show
+
+Both editions compile with no errors. Every module of both was replayed through the Lean kernel.
+The five theorems depend only on `propext`, `Classical.choice` and `Quot.sound` — the three
+axioms any ordinary Mathlib theorem rests on, and no others.
+
+Exports of the five theorems were made independently on two machines and are byte-identical.
+That is a stronger statement than it sounds: two separate builds, in separate sandboxes, produced
+the same proof terms. On top of that, `nanoda`, `con-leche` and `con-ron` — three independently
+written checkers — each accept the exports for both editions, and the `--compare` modes of
+`con-leche` and `con-ron` confirm all five theorems against the challenge file.
+
+`lake comparator --paranoid` reports "Your solution is okay!" for both editions. That single
+command builds the project inside its own `bwrap` sandbox, compares the five statements against
+the challenge, checks the axioms, and then runs Lean's kernel together with every external checker
+shipped with Lean: `nanoda`, `lean4lean`, `con-leche`, `con-ron`, and the paranoid build of Lean's
+own checker.
+
+## One result that is not about proof terms
+
+Schoenfeld proved in 1976 that the Riemann Hypothesis is equivalent to an explicit bound. The
+audit page states it as a Lean theorem, with the statement written out:
+
+```lean
+theorem schoenfeld_strict_bound_iff_riemannHypothesis :
+  (∀ x : ℝ, 73.2 ≤ x →
+    |Chebyshev.psi x - x| < Real.sqrt x * Real.log x ^ 2 / (8 * Real.pi)) ↔
+  RiemannHypothesis
+```
+
+`ψ` is the Chebyshev function, the sum of `log p` over prime powers `p^k ≤ x`. Separately, the
+repository `github.com/AndrewVSutherland/schoenfeld-rh-lean` proves that equivalence in Lean, and
 combining it with `riemannHypothesis` from the compact edition gives the bound itself:
 
 ```lean
