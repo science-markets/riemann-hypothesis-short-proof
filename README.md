@@ -138,7 +138,15 @@ The bound is the part you can test without any of this machinery. For a given `x
 inequality is loose at small `x` and the constant `8π` is what makes Schoenfeld's version sharp
 enough to be worth stating.
 
-I ran it. A sieve to 200,000 with `math.log` gives:
+I ran it. [`check_bound.py`](check_bound.py) in this repository is the whole check — sieve the
+smallest prime factors, prefix-sum `log p` over prime powers, compare at every integer. It takes a
+tenth of a second to 200,000:
+
+```
+python3 check_bound.py 200000
+```
+
+Sample points:
 
 | x | \|ψ(x) − x\| | √x log²x / (8π) | holds |
 |---|---|---|---|
@@ -153,8 +161,11 @@ Six points is not a proof, and anyone who reads it as one has misread it. What i
 the theorem is the kind of thing you can falsify. A single `x` where the left column exceeds the
 right would kill it. That is a real test in a way that "the kernel accepted the export" is not.
 
-If you find a counterexample above `73.2`, that is not a subtlety. It is a disproof of the Riemann
-Hypothesis, and you should tell someone before you tell me.
+Run the whole range rather than the sample and one point comes back tighter than any of the six:
+`x = 96`, where `|ψ(x) − x| = 6.53` against a bound of `8.12`, or 80% of it. That is the closest
+the inequality gets below 200,000, and it is still comfortably inside. If you find a counterexample
+above `73.2`, that is not a subtlety. It is a disproof of the Riemann Hypothesis, and you should
+tell someone before you tell me.
 
 ## What this page is not
 
