@@ -1,5 +1,6 @@
 ---
 title: "The shorter Lean proof and the bound it yields"
+permalink: /
 description: "What the second Lean formalization of the Riemann Hypothesis checks, and the explicit bound on the Chebyshev function that comes out of it."
 ---
 
