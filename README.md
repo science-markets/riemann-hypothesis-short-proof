@@ -1,3 +1,8 @@
+---
+title: "The shorter Lean proof and the bound it yields"
+description: "What the second Lean formalization of the Riemann Hypothesis checks, and the explicit bound on the Chebyshev function that comes out of it."
+---
+
 # The shorter Lean proof of the Riemann Hypothesis, and the bound that falls out of it
 
 On 25 November 2026 a second Lean 4 formalization of the Riemann Hypothesis was published, at
