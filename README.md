@@ -255,12 +255,27 @@ check that samples only integers reports `x = 96` at 80.4% and misses the real w
 fourteen percent. The first version of this page made exactly that mistake, and an earlier version
 of `check_bound.py` made it too.
 
-The same step-function care says `73.2` is not where the inequality starts to hold. That is known —
-the `schoenfeld-rh-lean` README notes it holds down to about `59` — but the exact value is worth
-having. On `[58, 59)`, `ψ(x)` is the constant `log lcm(1..58)`, so the inequality fails for every
-`x` above `58.49385565…`, where `x − log lcm(1..58)` first exceeds the bound. So `58.4938…` is
-sharp, and Schoenfeld's `73.2` is 25% higher: the constant `8π` is calibrated for the larger
-threshold, not the sharp one.
+The same step-function care settles where the inequality starts to hold. The `schoenfeld-rh-lean`
+README says the inequality also holds on `[59, 73.2]`, so `73.2` is not the sharp threshold. `59`
+is, and for a stronger reason than "the computation was run further". Below `59` the inequality
+does not fail once and stay failed. It fails on ten separate intervals and holds between them:
+
+```
+[2, 13)  [13.814439863642, 17)  [17.703834184154, 19)  [20.951197664459, 23)
+[24.407640447942, 25)  [26.180928252070, 27)  [27.390995948418, 29)
+[35.636579509617, 37)  [39.603516886588, 41)  [58.493855654839, 59)
+```
+
+Ten intervals, 23.82 in total length out of 57. On the other 58% of `[2, 59)` the bound is fine.
+The endpoints have a reason. Every right endpoint is a prime power, where `ψ` jumps by `log p` and
+`x − ψ(x)` drops back under the bound. Every left endpoint is inside a step, at a root of
+`x − ψ(n) = √x log²x/(8π)`: as `x` grows across the step, `x − ψ(n)` rises linearly while the bound
+rises more slowly, so it catches up. The last interval is `[58.493855654839, 59)`, so the supremum
+of the failure set is `59` exactly, not `58.49…`. A check that looks for "the first failure" and
+stops reports `13.81`, the left edge of the second interval, and is wrong twice over.
+
+The practical consequence is smaller than the structure. Everything at or above `59` holds; below
+`59` it holds on 58% of the range. Schoenfeld's `73.2` clears the true threshold by 24%.
 
 If you find a genuine counterexample above `73.2`, that is not a subtlety. It is a disproof of the
 Riemann Hypothesis, and you should tell someone before you tell me.
