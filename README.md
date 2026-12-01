@@ -221,14 +221,14 @@ inequality is loose at small `x` and the constant `8π` is what makes Schoenfeld
 enough to be worth stating.
 
 I ran it. [`check_bound.py`](check_bound.py) in this repository is the whole check — sieve the
-smallest prime factors, prefix-sum `log p` over prime powers, compare at every integer. It takes a
-tenth of a second to 200,000:
+smallest prime factors, prefix-sum `log p` over prime powers, compare across the whole range. It
+takes about half a second to 1,000,000:
 
 ```
-python3 check_bound.py 200000
+python3 check_bound.py 1000000
 ```
 
-Sample points:
+It prints the tightest point and these rows:
 
 | x | \|ψ(x) − x\| | √x log²x / (8π) | holds |
 |---|---|---|---|
@@ -237,17 +237,33 @@ Sample points:
 | 1,000 | 3.32 | 60.04 | yes |
 | 10,000 | 13.40 | 337.53 | yes |
 | 100,000 | 51.56 | 1,667.75 | yes |
-| 200,000 | 26.94 | 2,651.11 | yes |
+| 1,000,000 | 413.40 | 7,594.41 | yes |
 
 Six points is not a proof, and anyone who reads it as one has misread it. What it shows is that
 the theorem is the kind of thing you can falsify. A single `x` where the left column exceeds the
 right would kill it. That is a real test in a way that "the kernel accepted the export" is not.
 
-Run the whole range rather than the sample and one point comes back tighter than any of the six:
-`x = 96`, where `|ψ(x) − x| = 6.53` against a bound of `8.12`, or 80% of it. That is the closest
-the inequality gets below 200,000, and it is still comfortably inside. If you find a counterexample
-above `73.2`, that is not a subtlety. It is a disproof of the Riemann Hypothesis, and you should
-tell someone before you tell me.
+Run the whole range rather than the sample and the tightest point is not one of the six. It is
+just below `x = 97`: `ψ` is constant on `[96, 97)`, so `ψ(x) − x` is largest as `x → 97⁻`, where it
+reaches `7.53` against a bound of `8.20`, or **91.8%** of it. That is the closest the inequality
+gets below 1,000,000, and it is still inside.
+
+Getting that number right takes one extra step, and getting it wrong is easy, so it is worth
+naming. `ψ` is a step function. Its supremum over a range is not at a prime power; it is at the
+*right endpoint* of a step, where `x` has grown as far as it can while `ψ(x)` has not moved. A
+check that samples only integers reports `x = 96` at 80.4% and misses the real worst case by
+fourteen percent. The first version of this page made exactly that mistake, and an earlier version
+of `check_bound.py` made it too.
+
+The same step-function care says `73.2` is not where the inequality starts to hold. That is known —
+the `schoenfeld-rh-lean` README notes it holds down to about `59` — but the exact value is worth
+having. On `[58, 59)`, `ψ(x)` is the constant `log lcm(1..58)`, so the inequality fails for every
+`x` above `58.49385565…`, where `x − log lcm(1..58)` first exceeds the bound. So `58.4938…` is
+sharp, and Schoenfeld's `73.2` is 25% higher: the constant `8π` is calibrated for the larger
+threshold, not the sharp one.
+
+If you find a genuine counterexample above `73.2`, that is not a subtlety. It is a disproof of the
+Riemann Hypothesis, and you should tell someone before you tell me.
 
 ## What this page is not
 
