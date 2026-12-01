@@ -4,17 +4,25 @@
     |psi(x) - x| < sqrt(x) * log(x)**2 / (8*pi)   for all x >= 73.2
 
 psi(x) = sum of log(p) over prime powers p**k <= x. Sieve to N, build a prefix
-sum over prime powers, then test every integer x in range and report the
-tightest cases. psi is a step function, so psi(73.2) = psi(73).
+sum over prime powers, then examine the whole range and report the tightest
+points.
 
-Usage:  python3 check_bound.py [N]     (default N = 200000)
+psi is a step function: it jumps at prime powers and is constant in between. So
+the supremum of |psi(x) - x| over a range is NOT at an integer in general. On a
+step [n, n+1) it is at whichever endpoint is farther from psi(n), and the bound
+sqrt(x) log^2(x) / (8 pi) is increasing, so the worst ratio is at the right
+endpoint. Sampling integers alone understates the worst case badly near the
+bottom of the range: it reports x = 96 at 0.804 when the true supremum is
+x -> 97- at 0.918.
+
+Usage:  python3 check_bound.py [N]     (default N = 1000000)
 """
 
 import math
 import sys
 
 START = 73.2
-SHOWN = (START, 100, 1_000, 10_000, 100_000, 200_000)
+SHOWN = (START, 100, 1_000, 10_000, 100_000, 1_000_000)
 
 
 def psi_table(n):
@@ -44,36 +52,46 @@ def bound(x):
 
 
 def main():
-    n = int(sys.argv[1]) if len(sys.argv) > 1 else 200_000
+    n = int(sys.argv[1]) if len(sys.argv) > 1 else 1_000_000
     psi = psi_table(n)
 
-    def diff_at(x):            # psi is constant between prime powers
+    def diff_at(x):            # psi is constant on [floor(x), floor(x)+1)
         return abs(psi[int(x)] - x)
 
-    # integer points from ceil(START) upward, plus the fractional threshold
+    # First step: the integer points, plus the fractional threshold.
     points = [float(x) for x in range(math.ceil(START), n + 1)]
-    if n >= math.ceil(START):
-        points.insert(0, START)
+    points.append(START)
+    integer_failures = [x for x in points if diff_at(x) >= bound(x)]
 
-    failures = [x for x in points if diff_at(x) >= bound(x)]
-    tightest = sorted(points, key=lambda x: diff_at(x) / bound(x), reverse=True)
+    # Second step: the right endpoint of every step, which is where the
+    # supremum of |psi(x) - x| actually lives.
+    worst_ratio, worst_x = 0.0, None
+    step_failures = []
+    for m in range(math.ceil(START), n):
+        x = m + 1
+        e = abs(psi[m] - x)
+        b = bound(x)
+        if e >= b:
+            step_failures.append(x)
+        if e / b > worst_ratio:
+            worst_ratio, worst_x = e / b, x
 
-    print(f"tested x in [{START}, {n}], {len(points)} points")
-    print(f"counterexamples: {len(failures)}")
-    if failures:
-        print(f"first ten: {failures[:10]}")
+    print(f"tested x in [{START}, {n}]")
+    print(f"  integers only: {len(points)} points, {len(integer_failures)} counterexamples")
+    print(f"  with step endpoints: {len(step_failures)} counterexamples")
+    if step_failures:
+        print(f"  first ten: {step_failures[:10]}")
 
-    print("\ntightest points, |psi(x) - x| against the bound:")
-    print(f"{'x':>10} {'|psi(x) - x|':>14} {'bound':>12} {'ratio':>8}")
-    for x in tightest[:12]:
-        print(f"{x:>10.1f} {diff_at(x):>14.2f} {bound(x):>12.2f}"
-              f" {diff_at(x) / bound(x):>8.4f}")
+    print(f"\ntightest point: x -> {worst_x}-, "
+          f"|psi(x) - x| = {abs(psi[worst_x - 1] - worst_x):.2f}, "
+          f"bound = {bound(worst_x):.2f}, ratio = {worst_ratio:.4f}")
 
     print("\nrows quoted on the page:")
+    print(f"{'x':>10} {'|psi(x) - x|':>14} {'bound':>12}   holds")
     for x in SHOWN:
         if x <= n:
-            print(f"{x:>10.1f} {diff_at(x):>14.2f} {bound(x):>12.2f}"
-                  f" {'holds' if diff_at(x) < bound(x) else 'FAILS'}")
+            e, b = diff_at(x), bound(x)
+            print(f"{x:>10.1f} {e:>14.2f} {b:>12.2f}   {'yes' if e < b else 'FAILS'}")
 
 
 if __name__ == "__main__":
