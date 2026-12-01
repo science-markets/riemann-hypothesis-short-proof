@@ -116,6 +116,45 @@ functions are expected to cross x infinitely often. Nothing here says otherwise.
 ϑ crossing is past 10¹⁰, which is the kind of statement that gets harder to believe the longer you
 look at what ψ is doing at 1.1 × 10⁸.
 
+## The tighter constant is a different one
+
+There is a second bound over the same range, and it belongs to Büthe rather than Ramaré. In
+`PrimeNumberTheoremAnd` it is `IEANTN/Buthe.lean`, `sieve_bound`, still a `sorry`:
+
+```
+−0.8 ≤ (t − ψ(t))/√t ≤ 0.81        100 ≤ t ≤ 5·10¹⁰
+```
+
+That is Equation (6.2) of Büthe's paper, from an Eratosthenes sieve. The two constants look like a
+single interval, but they are governed by opposite tails of `(t − ψ(t))/√t`, and the tighter one is
+not the one I expected. Over `[100, 10¹⁰]` the sieve gives
+
+```
+max (ψ(t)−t)/√t  = 0.790592754   just after  t = 110,102,617   → 98.82% of 0.80
+max (t−ψ(t))/√t  = 0.803234866   just before t = 1,423         → 99.16% of 0.81
+```
+
+The `0.81` side binds at `t = 1423`, a small number, not out near `5·10¹⁰`, and it leaves **0.0068**.
+The `0.8` side, the Ramaré record, leaves 0.0094. So over the range where both apply, the binding
+constant is Büthe's upper end, not Ramaré's.
+
+### The trap in that number
+
+At `t = 1423` the ratio is `0.6108`. It is smaller there because 1423 is prime, so ψ jumps and the
+ratio falls. The supremum `0.803235` is not at any integer: it is at `t → 1423⁻`, where ψ still holds
+its old value `ψ(1409) = 1392.6998`.
+
+Sampled at integers, the largest value below 1423 is at `t = 1422`, giving `0.776999`. The true
+supremum is `0.803235`. The difference is `0.0262`, which is **3.9×** the margin that actually exists
+under `0.81`. A sweep that only reports integers will conclude the constant is comfortable when it is
+99.16% consumed.
+
+That is a specific hazard for the Lean campaign, and it is the same one as above in a sharper form.
+If a checker establishes the bound at integer `t` and closes the gap by monotonicity, it has to close
+it from the correct side: on `[c, c′)` the supremum of `(t − ψ(t))/√t` is at `c⁻`, so the endpoint
+that matters is the left one, and monotonicity on the step does not reach it from an interior or
+right-hand sample.
+
 ## Checking it
 
 One file, standard library only.
@@ -123,6 +162,8 @@ One file, standard library only.
 ```
 python3 check_sharp.py 1000000000     # to 10^9, about 25 seconds
 python3 check_sharp.py                # to 10^10, about 4 minutes
+python3 check_buthe.py 10000000000    # Büthe's two constants, about 4 minutes
+python3 check_buthe.py                # both to 5*10^10, about 20 minutes
 ```
 
 It sieves in segments, so it uses memory proportional to √x rather than x, and it tracks the
@@ -146,5 +187,3 @@ share of 4/5    = 98.8240944%
 *If you want the argument that produced these numbers scrutinised, the whole thing is in
 [`check_sharp.py`](check_sharp.py) — 130-odd lines of arithmetic and a segmented sieve. If you find
 an error, it will be a specific one and I would like to hear it.*
-
-
