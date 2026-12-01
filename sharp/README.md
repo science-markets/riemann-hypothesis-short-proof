@@ -127,7 +127,7 @@ There is a second bound over the same range, and it belongs to Büthe rather tha
 
 That is Equation (6.2) of Büthe's paper, from an Eratosthenes sieve. The two constants look like a
 single interval, but they are governed by opposite tails of `(t − ψ(t))/√t`, and the tighter one is
-not the one I expected. Over `[100, 10¹⁰]` the sieve gives
+not the one I expected. Over the full interval the statement covers, `[100, 5·10¹⁰]`, the sieve gives
 
 ```
 max (ψ(t)−t)/√t  = 0.790592754   just after  t = 110,102,617   → 98.82% of 0.80
@@ -137,6 +137,11 @@ max (t−ψ(t))/√t  = 0.803234866   just before t = 1,423         → 99.16% o
 The `0.81` side binds at `t = 1423`, a small number, not out near `5·10¹⁰`, and it leaves **0.0068**.
 The `0.8` side, the Ramaré record, leaves 0.0094. So over the range where both apply, the binding
 constant is Büthe's upper end, not Ramaré's.
+
+Both records are below `10¹⁰`, and running the remaining factor of five to `5·10¹⁰` does not move
+either one. That is worth stating precisely because it is the boring outcome: the binding points sit
+so far below the top of the range that there is nothing for the top of the range to do. The ratio at
+`t = 5·10¹⁰` is `0.197`, a quarter of the record.
 
 ### The trap in that number
 
