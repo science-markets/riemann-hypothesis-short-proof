@@ -160,6 +160,43 @@ it from the correct side: on `[c, c′)` the supremum of `(t − ψ(t))/√t` is
 that matters is the left one, and monotonicity on the step does not reach it from an interior or
 right-hand sample.
 
+## Table 1, row by row
+
+Büthe's Table 1 is the dyadic companion to (6.2): for each listed `x` it claims
+
+```
+M⁻ ≤ (t − ψ(t))/√t ≤ M⁺        on  [x, 2x]
+```
+
+and those rows are what `Buthe.eq_6_2` consumes. Rows disagree with (6.2) in one direction each, so
+they are not redundant with it — for `x = 10¹⁰` the table's `M⁻ = −0.77` is *tighter* than the `−0.8`
+that (6.2) supplies, and its `M⁺ = 0.85` is *looser* than `0.81`. For `x = 2·10¹⁰` both sides are
+tighter.
+
+Three rows measured, at the exact one-sided limits:
+
+```
+x = 10^10     [10^10, 2·10^10]   max f = +0.724820   at t → 11,467,849,447⁻     85.27% of M⁺
+                                 min f = −0.638829   at t → 10,016,844,407⁺     82.96% of M⁻
+x = 2·10^10   [2·10^10, 4·10^10] max f = +0.514716   at t → 25,752,741,457⁻     80.42% of M⁺
+                                 min f = −0.622208   at t → 21,728,785,387⁺     82.96% of M⁻
+x = 4·10^10   [4·10^10, 8·10^10] max f = +0.670806   at t → 50,229,461,677⁻     83.85% of M⁺
+                                 min f = −0.557983   at t → 55,036,621,907⁺     76.44% of M⁻
+```
+
+All three hold, none closely. The `82.96%` on the first two rows is a coincidence, not a copy —
+the two ratios differ by 0.004 percentage points and nothing in the arithmetic relates them.
+
+The shape is worth stating because it is easy to get backwards, and I did. `f(t) = (t − ψ(t))/√t`
+rises across each step, since `f′ = (t + ψ(t))/(2t^{3/2}) > 0`, and drops by about `log p/√t` at each
+prime power. So the maximum is at `c⁻`, just *before* a jump, and the minimum at `c⁺`, just *after*
+one. The third row shows why this matters beyond bookkeeping: its maximum sits at `t = 50,229,461,677`,
+which is past `5·10¹⁰`, the top of the range (6.2) covers. Row 3 is not implied by (6.2) even in part.
+
+Rows above `x = 2·10¹⁰` all extend past `5·10¹⁰` — row 3's interval alone reaches `8·10¹⁰` — so every
+one of them needs its own sweep. `check_table1.py` runs one row at a time and prints the percentage
+of each constant used.
+
 ## Checking it
 
 One file, standard library only.
@@ -169,6 +206,9 @@ python3 check_sharp.py 1000000000     # to 10^9, about 25 seconds
 python3 check_sharp.py                # to 10^10, about 4 minutes
 python3 check_buthe.py 10000000000    # Büthe's two constants, about 4 minutes
 python3 check_buthe.py                # both to 5*10^10, about 20 minutes
+python3 check_table1.py --row 1       # table rows: 6, 12, 25 min on one core
+python3 check_table1.py --row 2
+python3 check_table1.py --row 3
 ```
 
 It sieves in segments, so it uses memory proportional to √x rather than x, and it tracks the
